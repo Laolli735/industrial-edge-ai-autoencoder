@@ -22,3 +22,5 @@ Start the Edge AI detector:
 Bash
 python edge_ai_detector.py
 Open Operator Dashboard: Navigate to http://localhost:1880/dashboard and click Simuloi vika to test real-time anomaly detection and automatic PLC recovery.
+### 2. Testaa vikasimulointi
+Käynnistä sen jälkeen `python edge_ai_detector.py` uudelleen ja paina Node-RED Dashboardilta **Simuloi vika** — näet terminaalissa ja kojelaudan Z-score/MSE-mittarissa, kuinka MSE-virhe pomppaa yli `10.0`:n ja palautuu automaattisesti 3 sekunnin kuluttua normaaliksi!
