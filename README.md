@@ -1,4 +1,7 @@
 ﻿# Industrial Edge AI – PyTorch Autoencoder Anomaly Detection (S7-1500)
+#industrial-edge-ai-autoencoder: Syväoppimispohjainen PyTorch Autoencoder (3 -> 8 -> 2 -> 8 -> 3), joka tunnistaa monimuuttujapoikkeamat rekonstruktiovirheen (MSE) perusteella valmiiksi opetetulla mallilla (model.pth, scaler.pkl).
+
+Yhteinen OT/IT-infrastruktuuri: Molemmat (industrial-edge-ai sekä industrial-edge-ai-autoencoder) hyödyntävät samaa OPC UA -yhteyttä, FlowFuse Dashboard 2.0 -käyttöliittymää ja suljetun silmukan automaattipalautusta S7-1500-logiikalle.
 
 Deep learning -based real-time anomaly detection and closed-loop fault recovery for a **Siemens S7-1500 PLC**, using **OPC UA**, **Node-RED (Dashboard 2.0)**, **MQTT**, and a **PyTorch Autoencoder**.
 
