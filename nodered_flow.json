@@ -1,0 +1,1109 @@
+[
+    {
+        "id": "f6f2187d.f17ca8",
+        "type": "tab",
+        "label": "Flow 1",
+        "disabled": false,
+        "info": ""
+    },
+    {
+        "id": "3cc11d24.ff01a2",
+        "type": "comment",
+        "z": "f6f2187d.f17ca8",
+        "name": "WARNING: please check you have started this container with a volume that is mounted to /data\\n otherwise any flow changes are lost when you redeploy or upgrade the container\\n (e.g. upgrade to a more recent node-red docker image).\\n  If you are using named volumes you can ignore this warning.\\n Double click or see info side panel to learn how to start Node-RED in Docker to save your work",
+        "info": "\nTo start docker with a bind mount volume (-v option), for example:\n\n```\ndocker run -it -p 1880:1880 -v /home/user/node_red_data:/data --name mynodered nodered/node-red\n```\n\nwhere `/home/user/node_red_data` is a directory on your host machine where you want to store your flows.\n\nIf you do not do this then you can experiment and redploy flows, but if you restart or upgrade the container the flows will be disconnected and lost. \n\nThey will still exist in a hidden data volume, which can be recovered using standard docker techniques, but that is much more complex than just starting with a named volume as described above.",
+        "x": 350,
+        "y": 80,
+        "wires": []
+    },
+    {
+        "id": "9e5b19f952480fb3",
+        "type": "inject",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 330,
+        "y": 280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "928b9a8fceb52157",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 1",
+        "func": "const simulateFault = flow.get(\"fault\") || false;\n\nlet temp = 60 + (Math.random() - 0.5) * 2;\nlet vibration = 1.2 + (Math.random() - 0.5) * 0.2;\nlet current = 15 + (Math.random() - 0.5) * 0.8;\n\nif (simulateFault) {\n    temp += 18.5;      // Lämpötila nousee\n    vibration += 3.4;  // Tärinä kasvaa rajusti\n    current += 4.2;    // Virrankulutus nousee\n}\n\nmsg.payload = {\n    temp: Number(temp.toFixed(2)),\n    vibration: Number(vibration.toFixed(2)),\n    current: Number(current.toFixed(2))\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 320,
+        "y": 380,
+        "wires": [
+            [
+                "fcbe32d0e16e809b"
+            ]
+        ]
+    },
+    {
+        "id": "fcbe32d0e16e809b",
+        "type": "mqtt out",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "topic": "factory/motor1/sensors",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9b985591865bc357",
+        "x": 340,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "5d6936739e31d58a",
+        "type": "inject",
+        "z": "f6f2187d.f17ca8",
+        "name": "Simuloi vika",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 470,
+        "y": 640,
+        "wires": [
+            [
+                "d632e49d14c712f8"
+            ]
+        ]
+    },
+    {
+        "id": "d632e49d14c712f8",
+        "type": "change",
+        "z": "f6f2187d.f17ca8",
+        "name": "flow fault",
+        "rules": [
+            {
+                "t": "set",
+                "p": "fault",
+                "pt": "flow",
+                "to": "true",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 700,
+        "y": 640,
+        "wires": [
+            [
+                "e9258a2ceb39fd03"
+            ]
+        ]
+    },
+    {
+        "id": "e37a8fc90161d974",
+        "type": "inject",
+        "z": "f6f2187d.f17ca8",
+        "name": "Palauta normaaliksi",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "",
+        "crontab": "",
+        "once": false,
+        "onceDelay": 0.1,
+        "topic": "",
+        "payload": "false",
+        "payloadType": "bool",
+        "x": 510,
+        "y": 700,
+        "wires": [
+            [
+                "b451e7a18d5209af"
+            ]
+        ]
+    },
+    {
+        "id": "b451e7a18d5209af",
+        "type": "change",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "rules": [
+            {
+                "t": "set",
+                "p": "fault",
+                "pt": "flow",
+                "to": "false",
+                "tot": "bool"
+            }
+        ],
+        "action": "",
+        "property": "",
+        "from": "",
+        "to": "",
+        "reg": false,
+        "x": 690,
+        "y": 700,
+        "wires": [
+            [
+                "e9258a2ceb39fd03"
+            ]
+        ]
+    },
+    {
+        "id": "5a7ee296fd43e852",
+        "type": "inject",
+        "z": "f6f2187d.f17ca8",
+        "name": "inject",
+        "props": [
+            {
+                "p": "payload"
+            },
+            {
+                "p": "topic",
+                "vt": "str"
+            }
+        ],
+        "repeat": "1",
+        "crontab": "",
+        "once": false,
+        "onceDelay": "3",
+        "topic": "",
+        "payload": "",
+        "payloadType": "date",
+        "x": 370,
+        "y": 900,
+        "wires": [
+            [
+                "6361b90951d8ee13"
+            ]
+        ]
+    },
+    {
+        "id": "b736247f8444633c",
+        "type": "OpcUa-Client",
+        "z": "f6f2187d.f17ca8",
+        "endpoint": "7beb8f0bf28587aa",
+        "action": "read",
+        "deadbandtype": "a",
+        "deadbandvalue": 1,
+        "time": 10,
+        "timeUnit": "s",
+        "certificate": "n",
+        "localfile": "",
+        "localkeyfile": "",
+        "securitymode": "None",
+        "securitypolicy": "None",
+        "useTransport": false,
+        "maxChunkCount": 1,
+        "maxMessageSize": 8192,
+        "receiveBufferSize": 8192,
+        "sendBufferSize": 8192,
+        "setstatusandtime": false,
+        "keepsessionalive": false,
+        "name": "",
+        "applicationName": "",
+        "applicationUri": "",
+        "x": 840,
+        "y": 880,
+        "wires": [
+            [
+                "9b314d75b407a94c"
+            ],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "9b314d75b407a94c",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 2",
+        "func": "delete msg.error;\nconst val = (msg.payload && typeof msg.payload === \"object\" && \"value\" in msg.payload)\n    ? Number(msg.payload.value)\n    : Number(msg.payload);\n\nlet vals = flow.get(\"sensor_vals\") || [];\nif (!Number.isNaN(val)) {\n    vals.push(val);\n}\n\nif (vals.length < 3) {\n    flow.set(\"sensor_vals\", vals);\n    return null; // Odotetaan kunnes kaikki 3 arvoa on kerätty\n}\n\nflow.set(\"sensor_vals\", []);\nmsg.payload = {\n    temperature: Number(vals[0].toFixed(2)),\n    vibration: Number(vals[1].toFixed(3)),\n    current: Number(vals[2].toFixed(3)),\n    fault_simulated: Boolean(flow.get(\"fault\")),\n    timestamp: new Date().toISOString()\n};\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 1220,
+        "y": 920,
+        "wires": [
+            [
+                "a6fb76ce68f3b2c5",
+                "5392985232774d55",
+                "f31ef997936865e7",
+                "e5e44fe3ab98dae1",
+                "21db8183084b382b",
+                "8a99ede05f0561bb",
+                "cda8c04955492292",
+                "0f854b92128bb2cf"
+            ]
+        ]
+    },
+    {
+        "id": "a6fb76ce68f3b2c5",
+        "type": "mqtt out",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "topic": "factory/motor1/sensors",
+        "qos": "",
+        "retain": "",
+        "respTopic": "",
+        "contentType": "",
+        "userProps": "",
+        "correl": "",
+        "expiry": "",
+        "broker": "9b985591865bc357",
+        "x": 1460,
+        "y": 920,
+        "wires": []
+    },
+    {
+        "id": "5392985232774d55",
+        "type": "debug",
+        "z": "f6f2187d.f17ca8",
+        "name": "debug 1",
+        "active": true,
+        "tosidebar": true,
+        "console": false,
+        "tostatus": false,
+        "complete": "payload",
+        "targetType": "msg",
+        "statusVal": "",
+        "statusType": "auto",
+        "x": 1440,
+        "y": 760,
+        "wires": []
+    },
+    {
+        "id": "6361b90951d8ee13",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 3",
+        "func": "return [\n\n\n\n    { topic: 'ns=3;s=\"MotorData\".\"Temperature\"', datatype: \"Float\", payload: \"\" },\n\n\n\n    { topic: 'ns=3;s=\"MotorData\".\"Vibration\"', datatype: \"Float\", payload: \"\" },\n\n\n\n    { topic: 'ns=3;s=\"MotorData\".\"Current\"', datatype: \"Float\", payload: \"\" }\n\n\n\n];\n",
+        "outputs": 3,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 580,
+        "y": 900,
+        "wires": [
+            [
+                "b736247f8444633c"
+            ],
+            [
+                "b736247f8444633c"
+            ],
+            [
+                "b736247f8444633c"
+            ]
+        ]
+    },
+    {
+        "id": "482d2edb0ae00989",
+        "type": "OpcUa-Client",
+        "z": "f6f2187d.f17ca8",
+        "endpoint": "04d5e52f46f32f48",
+        "action": "write",
+        "deadbandtype": "a",
+        "deadbandvalue": 1,
+        "time": 10,
+        "timeUnit": "s",
+        "certificate": "n",
+        "localfile": "",
+        "localkeyfile": "",
+        "securitymode": "None",
+        "securitypolicy": "None",
+        "useTransport": false,
+        "maxChunkCount": 1,
+        "maxMessageSize": 8192,
+        "receiveBufferSize": 8192,
+        "sendBufferSize": 8192,
+        "setstatusandtime": false,
+        "keepsessionalive": false,
+        "name": "",
+        "applicationName": "",
+        "applicationUri": "",
+        "x": 1180,
+        "y": 640,
+        "wires": [
+            [],
+            [],
+            []
+        ]
+    },
+    {
+        "id": "e9258a2ceb39fd03",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "function 4",
+        "func": "msg.topic = 'ns=3;s=\"MotorData\".\"SimulateFault\"';\n\n\n\nmsg.datatype = \"Boolean\";\n\n\n\nmsg.payload = Boolean(msg.payload);\n\n\n\nreturn msg;",
+        "outputs": 1,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 900,
+        "y": 660,
+        "wires": [
+            [
+                "482d2edb0ae00989"
+            ]
+        ]
+    },
+    {
+        "id": "958daef3f35016ce",
+        "type": "mqtt in",
+        "z": "f6f2187d.f17ca8",
+        "name": "",
+        "topic": "factory/motor1/alerts",
+        "qos": "2",
+        "datatype": "json",
+        "broker": "9b985591865bc357",
+        "nl": false,
+        "rap": true,
+        "rh": 0,
+        "inputs": 0,
+        "x": 610,
+        "y": 500,
+        "wires": [
+            [
+                "ea6a41c9318e29a7"
+            ]
+        ]
+    },
+    {
+        "id": "ea6a41c9318e29a7",
+        "type": "function",
+        "z": "f6f2187d.f17ca8",
+        "name": "AI-auto-recovery",
+        "func": "const alert = msg.payload;\nconst autoProtect = flow.get(\"auto_protect\") ?? true; // Kojelaudan kytkimellä ohjattavissa\nlet streak = flow.get(\"anomaly_streak\") || 0;\n\n// Haara 1: Kojelaudan tila- ja Z-score-päivitys\nconst uiMsg = {\n    payload: alert.anomaly_detected ? \"HÄLYTYS: Poikkeama havaittu!\" : \"NORMAALI (AI valvoo)\",\n    z_score: alert.z_score,\n    color: alert.anomaly_detected ? \"#e74c3c\" : \"#2ecc71\"\n};\n\n// Haara 2: Suljetun silmukan ohjaus PLC:lle (3 peräkkäistä hälytystä laukaisee palautuksen)\nlet plcMsg = null;\nif (alert.anomaly_detected && autoProtect) {\n    streak += 1;\n    if (streak >= 3) {\n        streak = 0;\n        flow.set(\"fault\", false);\n        plcMsg = { payload: false }; // Lähetetään false SimulateFault-ohjaukselle\n    }\n} else {\n    streak = 0;\n}\n\nflow.set(\"anomaly_streak\", streak);\nreturn [uiMsg, plcMsg];",
+        "outputs": 2,
+        "timeout": 0,
+        "noerr": 0,
+        "initialize": "",
+        "finalize": "",
+        "libs": [],
+        "x": 840,
+        "y": 500,
+        "wires": [
+            [
+                "75394e75164f13bb",
+                "862ab3e16b9c60b2"
+            ],
+            [
+                "e9258a2ceb39fd03"
+            ]
+        ]
+    },
+    {
+        "id": "f31ef997936865e7",
+        "type": "ui-gauge",
+        "z": "f6f2187d.f17ca8",
+        "name": "Lämpötila",
+        "group": "2b6dcf6435ad02b6",
+        "order": 4,
+        "value": "payload.temperature",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Lämpötila (°C)",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "°C",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "65",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "70",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "100",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 1480,
+        "y": 1080,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "e5e44fe3ab98dae1",
+        "type": "ui-gauge",
+        "z": "f6f2187d.f17ca8",
+        "name": "Vibration",
+        "group": "2b6dcf6435ad02b6",
+        "order": 6,
+        "value": "payload.vibration",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Tärinä (mm/s)",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "mm/s",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "2",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "3",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "6",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 1460,
+        "y": 1140,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "21db8183084b382b",
+        "type": "ui-gauge",
+        "z": "f6f2187d.f17ca8",
+        "name": "Current",
+        "group": "2b6dcf6435ad02b6",
+        "order": 5,
+        "value": "payload.current",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Virta (A)",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "(A)",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "15",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "18",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "25",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 1480,
+        "y": 1220,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "8a99ede05f0561bb",
+        "type": "ui-chart",
+        "z": "f6f2187d.f17ca8",
+        "group": "2b6dcf6435ad02b6",
+        "name": "Lämpötila ",
+        "label": "Chart 1",
+        "order": 7,
+        "chartType": "line",
+        "category": "Lämpötila (°C)",
+        "categoryType": "str",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "temperature",
+        "yAxisProperty": "payload.temperature",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "100",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "60",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 8,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1480,
+        "y": 1280,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "cda8c04955492292",
+        "type": "ui-chart",
+        "z": "f6f2187d.f17ca8",
+        "group": "2b6dcf6435ad02b6",
+        "name": "Tärinä",
+        "label": "Chart 2",
+        "order": 8,
+        "chartType": "line",
+        "category": "Tärinä (mm/s)",
+        "categoryType": "str",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload.vibration",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "6",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "60",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 8,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1470,
+        "y": 1340,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "0f854b92128bb2cf",
+        "type": "ui-chart",
+        "z": "f6f2187d.f17ca8",
+        "group": "2b6dcf6435ad02b6",
+        "name": "Virta",
+        "label": "Chart 3",
+        "order": 9,
+        "chartType": "line",
+        "category": "Virta (A)",
+        "categoryType": "str",
+        "xAxisLabel": "",
+        "xAxisProperty": "",
+        "xAxisPropertyType": "timestamp",
+        "xAxisType": "time",
+        "xAxisFormat": "",
+        "xAxisFormatType": "auto",
+        "xmin": "",
+        "xmax": "",
+        "yAxisLabel": "",
+        "yAxisProperty": "payload.current",
+        "yAxisPropertyType": "msg",
+        "ymin": "0",
+        "ymax": "25",
+        "bins": 10,
+        "action": "append",
+        "stackSeries": false,
+        "pointShape": "circle",
+        "pointRadius": 4,
+        "showLegend": true,
+        "removeOlder": 1,
+        "removeOlderUnit": "60",
+        "removeOlderPoints": "60",
+        "colors": [
+            "#0095ff",
+            "#ff0000",
+            "#ff7f0e",
+            "#2ca02c",
+            "#a347e1",
+            "#d62728",
+            "#ff9896",
+            "#9467bd",
+            "#c5b0d5"
+        ],
+        "textColor": [
+            "#666666"
+        ],
+        "textColorDefault": true,
+        "gridColor": [
+            "#e5e5e5"
+        ],
+        "gridColorDefault": true,
+        "width": 6,
+        "height": 8,
+        "className": "",
+        "interpolation": "linear",
+        "x": 1490,
+        "y": 1400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "75394e75164f13bb",
+        "type": "ui-gauge",
+        "z": "f6f2187d.f17ca8",
+        "name": "z-score",
+        "group": "2b6dcf6435ad02b6",
+        "order": 3,
+        "value": "z_score",
+        "valueType": "msg",
+        "width": 3,
+        "height": 3,
+        "gtype": "gauge-half",
+        "gstyle": "needle",
+        "title": "Z-score",
+        "alwaysShowTitle": false,
+        "floatingTitlePosition": "top-left",
+        "units": "σ",
+        "icon": "",
+        "prefix": "",
+        "suffix": "",
+        "segments": [
+            {
+                "from": "0",
+                "color": "#5cd65c",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "4",
+                "color": "#ffc800",
+                "text": "",
+                "textType": "label"
+            },
+            {
+                "from": "7",
+                "color": "#ea5353",
+                "text": "",
+                "textType": "label"
+            }
+        ],
+        "min": 0,
+        "max": "80",
+        "sizeThickness": 16,
+        "sizeGap": 4,
+        "sizeKeyThickness": 8,
+        "styleRounded": true,
+        "styleGlow": false,
+        "className": "",
+        "x": 1320,
+        "y": 400,
+        "wires": [
+            []
+        ]
+    },
+    {
+        "id": "6d560ef04e118cf7",
+        "type": "ui-button",
+        "z": "f6f2187d.f17ca8",
+        "group": "2b6dcf6435ad02b6",
+        "name": "Simuloi vika",
+        "label": "Simuloi vika",
+        "order": 2,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "true",
+        "payloadType": "bool",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "#e74c3c",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 490,
+        "y": 560,
+        "wires": [
+            [
+                "d632e49d14c712f8"
+            ]
+        ]
+    },
+    {
+        "id": "e269ef926a21c314",
+        "type": "ui-button",
+        "z": "f6f2187d.f17ca8",
+        "group": "2b6dcf6435ad02b6",
+        "name": "",
+        "label": "Palauta normaaliksi",
+        "order": 1,
+        "width": 0,
+        "height": 0,
+        "emulateClick": false,
+        "tooltip": "",
+        "color": "",
+        "bgcolor": "",
+        "className": "",
+        "icon": "",
+        "iconPosition": "left",
+        "payload": "false",
+        "payloadType": "bool",
+        "topic": "topic",
+        "topicType": "msg",
+        "buttonColor": "#2ecc71",
+        "textColor": "",
+        "iconColor": "",
+        "enableClick": true,
+        "enablePointerdown": false,
+        "pointerdownPayload": "",
+        "pointerdownPayloadType": "str",
+        "enablePointerup": false,
+        "pointerupPayload": "",
+        "pointerupPayloadType": "str",
+        "x": 530,
+        "y": 760,
+        "wires": [
+            [
+                "b451e7a18d5209af"
+            ]
+        ]
+    },
+    {
+        "id": "862ab3e16b9c60b2",
+        "type": "ui-text",
+        "z": "f6f2187d.f17ca8",
+        "group": "2b6dcf6435ad02b6",
+        "order": 0,
+        "width": 0,
+        "height": 0,
+        "name": "Järjestelmän tila",
+        "label": "Järjestelmän tila",
+        "format": "{{msg.payload}}",
+        "layout": "row-spread",
+        "style": false,
+        "font": "",
+        "fontSize": 16,
+        "color": "#717171",
+        "wrapText": false,
+        "className": "",
+        "value": "payload",
+        "valueType": "msg",
+        "x": 1340,
+        "y": 480,
+        "wires": []
+    },
+    {
+        "id": "9b985591865bc357",
+        "type": "mqtt-broker",
+        "name": "",
+        "broker": "mosquitto",
+        "port": 1883,
+        "clientid": "",
+        "autoConnect": true,
+        "usetls": false,
+        "protocolVersion": 4,
+        "keepalive": 60,
+        "cleansession": true,
+        "autoUnsubscribe": true,
+        "birthTopic": "",
+        "birthQos": "0",
+        "birthRetain": "false",
+        "birthPayload": "",
+        "birthMsg": {},
+        "closeTopic": "",
+        "closeQos": "0",
+        "closeRetain": "false",
+        "closePayload": "",
+        "closeMsg": {},
+        "willTopic": "",
+        "willQos": "0",
+        "willRetain": "false",
+        "willPayload": "",
+        "willMsg": {},
+        "userProps": "",
+        "sessionExpiry": ""
+    },
+    {
+        "id": "7beb8f0bf28587aa",
+        "type": "OpcUa-Endpoint",
+        "name": "",
+        "endpoint": "opc.tcp://192.168.0.1:4840",
+        "secpol": "None",
+        "secmode": "None",
+        "none": true,
+        "login": false,
+        "usercert": false,
+        "usercertificate": "",
+        "userprivatekey": ""
+    },
+    {
+        "id": "04d5e52f46f32f48",
+        "type": "OpcUa-Endpoint",
+        "name": "",
+        "endpoint": "opc.tcp://192.168.0.1:4840",
+        "secpol": "None",
+        "secmode": "None",
+        "none": true,
+        "login": false,
+        "usercert": false,
+        "usercertificate": "",
+        "userprivatekey": ""
+    },
+    {
+        "id": "2b6dcf6435ad02b6",
+        "type": "ui-group",
+        "name": "Group 1",
+        "page": "bb8caa4ddb890574",
+        "width": 6,
+        "height": 1,
+        "order": 1,
+        "showTitle": true,
+        "className": "",
+        "visible": true,
+        "disabled": false,
+        "groupType": "default",
+        "keepLoaded": false,
+        "tab": ""
+    },
+    {
+        "id": "bb8caa4ddb890574",
+        "type": "ui-page",
+        "name": "Page 1",
+        "ui": "fafcb8f1adcb136a",
+        "path": "/page1",
+        "icon": "home",
+        "layout": "grid",
+        "theme": "59081543ee603ba1",
+        "breakpoints": [
+            {
+                "name": "Default",
+                "px": 0,
+                "cols": 3
+            },
+            {
+                "name": "Tablet",
+                "px": 576,
+                "cols": 6
+            },
+            {
+                "name": "Small Desktop",
+                "px": 768,
+                "cols": 9
+            },
+            {
+                "name": "Desktop",
+                "px": 1024,
+                "cols": 12
+            }
+        ],
+        "tabs": [],
+        "untabbedGroups": "tabs",
+        "order": 1,
+        "className": "",
+        "visible": "true",
+        "disabled": "false"
+    },
+    {
+        "id": "fafcb8f1adcb136a",
+        "type": "ui-base",
+        "name": "My Dashboard",
+        "path": "/dashboard",
+        "appIcon": "",
+        "includeClientData": true,
+        "acceptsClientConfig": [
+            "ui-notification",
+            "ui-control"
+        ],
+        "showPathInSidebar": false,
+        "headerContent": "page",
+        "navigationStyle": "default",
+        "titleBarStyle": "default",
+        "showReconnectNotification": true,
+        "notificationDisplayTime": 1,
+        "showDisconnectNotification": true,
+        "allowInstall": false
+    },
+    {
+        "id": "59081543ee603ba1",
+        "type": "ui-theme",
+        "name": "Default Theme",
+        "colors": {
+            "surface": "#fcfcfd",
+            "primary": "#0d74ce",
+            "bgPage": "#f9f9fb",
+            "groupBg": "#ffffff",
+            "groupOutline": "#d9d9e0"
+        },
+        "sizes": {
+            "density": "default",
+            "pagePadding": "12px",
+            "groupGap": "12px",
+            "groupBorderRadius": "4px",
+            "widgetGap": "12px"
+        }
+    },
+    {
+        "id": "7173c66dc95bc656",
+        "type": "global-config",
+        "env": [],
+        "modules": {
+            "node-red-contrib-opcua": "0.2.355",
+            "@flowfuse/node-red-dashboard": "1.38.0"
+        }
+    }
+]
